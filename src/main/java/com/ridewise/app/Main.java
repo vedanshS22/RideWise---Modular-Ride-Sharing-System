@@ -8,6 +8,9 @@ import com.ridewise.model.VehicleType;
 import com.ridewise.service.DriverService;
 import com.ridewise.service.RideService;
 import com.ridewise.service.RiderService;
+import com.ridewise.service.contract.IDriverService;
+import com.ridewise.service.contract.IRideService;
+import com.ridewise.service.contract.IRiderService;
 import com.ridewise.strategy.fare.DefaultFareStrategy;
 import com.ridewise.strategy.fare.FareStrategy;
 import com.ridewise.strategy.fare.PeakHourFareStrategy;
@@ -19,8 +22,10 @@ import java.util.Scanner;
 
 public class Main {
     public static void main(String[] args) {
-        RiderService riderService = new RiderService();
-        DriverService driverService = new DriverService();
+        // Composition root: concrete classes are created only here.
+        // DIP: application flow below depends on interfaces.
+        IRiderService riderService = new RiderService();
+        IDriverService driverService = new DriverService();
 
         // Composition over inheritance: strategies are composed at runtime.
         RideMatchingStrategy matchingStrategy = new NearestDriverStrategy();
@@ -31,7 +36,7 @@ public class Main {
                 LocalTime.of(21, 0)
         );
 
-        RideService rideService = new RideService(driverService, matchingStrategy, fareStrategy);
+        IRideService rideService = new RideService(driverService, matchingStrategy, fareStrategy);
 
         try (Scanner scanner = new Scanner(System.in)) {
             boolean running = true;
@@ -70,14 +75,14 @@ public class Main {
         System.out.println("7. Exit");
     }
 
-    private static void addRider(Scanner scanner, RiderService riderService) {
+    private static void addRider(Scanner scanner, IRiderService riderService) {
         String name = readText(scanner, "Enter rider name: ");
         double location = readDouble(scanner, "Enter rider location (numeric): ");
         Rider rider = riderService.registerRider(name, location);
         System.out.println("Rider registered: " + rider);
     }
 
-    private static void addDriver(Scanner scanner, DriverService driverService) {
+    private static void addDriver(Scanner scanner, IDriverService driverService) {
         String name = readText(scanner, "Enter driver name: ");
         double location = readDouble(scanner, "Enter driver location (numeric): ");
         VehicleType vehicleType = readVehicleType(scanner);
@@ -85,7 +90,7 @@ public class Main {
         System.out.println("Driver registered: " + driver);
     }
 
-    private static void viewAvailableDrivers(DriverService driverService) {
+    private static void viewAvailableDrivers(IDriverService driverService) {
         System.out.println("--- Available Drivers ---");
         if (driverService.getAvailableDrivers().isEmpty()) {
             System.out.println("No drivers available.");
@@ -96,7 +101,7 @@ public class Main {
         }
     }
 
-    private static void requestRide(Scanner scanner, RiderService riderService, RideService rideService) {
+    private static void requestRide(Scanner scanner, IRiderService riderService, IRideService rideService) {
         String riderId = readText(scanner, "Enter rider id: ");
         double distance = readDouble(scanner, "Enter ride distance (km): ");
 
@@ -111,13 +116,13 @@ public class Main {
         System.out.println("Ride requested successfully: " + ride);
     }
 
-    private static void completeRide(Scanner scanner, RideService rideService) {
+    private static void completeRide(Scanner scanner, IRideService rideService) {
         String rideId = readText(scanner, "Enter ride id to complete: ");
         FareReceipt receipt = rideService.completeRide(rideId);
         System.out.println("Ride completed. Receipt: " + receipt);
     }
 
-    private static void viewRides(RideService rideService) {
+    private static void viewRides(IRideService rideService) {
         System.out.println("--- All Rides ---");
         if (rideService.getAllRides().isEmpty()) {
             System.out.println("No rides found.");

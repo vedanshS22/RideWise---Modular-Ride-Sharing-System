@@ -5,6 +5,8 @@ import com.ridewise.model.FareReceipt;
 import com.ridewise.model.Ride;
 import com.ridewise.model.RideStatus;
 import com.ridewise.model.Rider;
+import com.ridewise.service.contract.IDriverService;
+import com.ridewise.service.contract.IRideService;
 import com.ridewise.strategy.fare.FareStrategy;
 import com.ridewise.strategy.matching.RideMatchingStrategy;
 
@@ -15,20 +17,25 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
-public class RideService {
-    private final DriverService driverService;
+/**
+ * SRP: orchestrates ride workflow only.
+ * DIP: depends on interfaces/strategies, not concrete implementations.
+ */
+public class RideService implements IRideService {
+    private final IDriverService driverService;
     private final RideMatchingStrategy matchingStrategy;
     private final FareStrategy fareStrategy;
     private final Map<String, Ride> rides = new LinkedHashMap<>();
     private final Map<String, FareReceipt> fareReceipts = new LinkedHashMap<>();
 
-    // DIP + Strategy Pattern: service depends on abstractions, not concrete classes.
-    public RideService(DriverService driverService, RideMatchingStrategy matchingStrategy, FareStrategy fareStrategy) {
+    // Strategy Pattern + DIP enables OCP extension points.
+    public RideService(IDriverService driverService, RideMatchingStrategy matchingStrategy, FareStrategy fareStrategy) {
         this.driverService = driverService;
         this.matchingStrategy = matchingStrategy;
         this.fareStrategy = fareStrategy;
     }
 
+    @Override
     public Ride requestRide(Rider rider, double distance) {
         String rideId = "RI-" + UUID.randomUUID().toString().substring(0, 8);
         Ride ride = new Ride(rideId, rider, distance);
@@ -52,6 +59,7 @@ public class RideService {
         driver.incrementAssignedRideCount();
     }
 
+    @Override
     public FareReceipt completeRide(String rideId) {
         Ride ride = rides.get(rideId);
         if (ride == null) {
@@ -73,14 +81,17 @@ public class RideService {
         return receipt;
     }
 
+    @Override
     public Optional<Ride> getRideById(String rideId) {
         return Optional.ofNullable(rides.get(rideId));
     }
 
+    @Override
     public List<Ride> getAllRides() {
         return new ArrayList<>(rides.values());
     }
 
+    @Override
     public Optional<FareReceipt> getFareReceipt(String rideId) {
         return Optional.ofNullable(fareReceipts.get(rideId));
     }

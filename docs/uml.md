@@ -37,6 +37,15 @@ classDiagram
         -RideMatchingStrategy matchingStrategy
         -FareStrategy fareStrategy
     }
+    class IRiderService {
+        <<interface>>
+    }
+    class IDriverService {
+        <<interface>>
+    }
+    class IRideService {
+        <<interface>>
+    }
 
     class RideMatchingStrategy {
         <<interface>>
@@ -56,7 +65,10 @@ classDiagram
     DriverService ..> Driver
     RideService ..> Ride
     RideService ..> FareReceipt
-    RideService --> DriverService
+    RiderService ..|> IRiderService
+    DriverService ..|> IDriverService
+    RideService ..|> IRideService
+    RideService --> IDriverService
     RideService --> RideMatchingStrategy
     RideService --> FareStrategy
 

@@ -98,6 +98,14 @@ java -cp target/classes com.ridewise.app.Main
 ## UML Diagram
 
 See `docs/uml.md` for class diagram and architecture notes.
+See `docs/principles-mapping.md` for explicit "where and why" usage of OOP/SOLID/design principles.
+
+## Industry-Level Improvements Added
+
+- Service contracts introduced: `IRiderService`, `IDriverService`, `IRideService`
+- `RideService` now depends on `IDriverService` + strategy interfaces (strong DIP)
+- Principle-focused JavaDoc/comments added on critical abstraction points
+- Dedicated engineering document with file-level principle mapping
 
 ## Future Extensions
 
