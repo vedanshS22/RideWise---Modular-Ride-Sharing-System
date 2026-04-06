@@ -12,7 +12,7 @@ RideWise is an industry-style Java console application that demonstrates OOP, SO
 ## Tech Stack
 
 - Java 17
-- Maven
+- Gradle
 
 ## Project Structure
 
@@ -84,15 +84,17 @@ docs/
 From project root:
 
 ```bash
-mvn clean package
-mvn exec:java -Dexec.mainClass="com.ridewise.app.Main"
+gradle clean build
+gradle run
 ```
 
-If `exec-maven-plugin` is not configured locally, run with compiled classes:
+If Gradle is not on your PATH, install Gradle and rerun the above commands.
+
+You can also run with compiled classes directly:
 
 ```bash
-mvn clean compile
-java -cp target/classes com.ridewise.app.Main
+gradle clean classes
+java -cp build/classes/java/main com.ridewise.app.Main
 ```
 
 ## UML Diagram
